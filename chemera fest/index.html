@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHEMERA 2026</title>
+<!-- Google Fonts for Robotic Font -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:black; color:white; font-family:'Segoe UI',sans-serif; overflow-x:hidden; position:relative; }
+
+/* ===== BACKGROUND ANIMATIONS ===== */
+#bg-container {
+    position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;
+}
+
+/* Cyan dots floating up */
+.cyan-dot {
+    position:absolute; width:4px; height:4px; border-radius:50%;
+    background:cyan; box-shadow:0 0 8px cyan, 0 0 15px rgba(0,255,255,0.5);
+    opacity:0.7; animation:floatUp linear infinite;
+}
+@keyframes floatUp {
+    0% { transform:translateY(0) translateX(0); opacity:0; }
+    10% { opacity:0.7; }
+    90% { opacity:0.7; }
+    100% { transform:translateY(-100vh) translateX(var(--drift)); opacity:0; }
+}
+
+/* Chemical equipment floating */
+.chem-flask, .chem-tube {
+    position:absolute; opacity:0.15; animation:floatUpSlow linear infinite;
+    filter:drop-shadow(0 0 5px cyan);
+}
+@keyframes floatUpSlow {
+    0% { transform:translateY(0) rotate(0deg); opacity:0; }
+    10% { opacity:0.15; }
+    90% { opacity:0.15; }
+    100% { transform:translateY(-100vh) rotate(360deg); opacity:0; }
+}
+
+/* ===== INTRO ===== */
+#intro {
+    position:fixed; inset:0; z-index:10000;
+    background:#000010; overflow:hidden;
+    display:flex; justify-content:center; align-items:center;
+}
+#starCanvas { position:absolute; inset:0; width:100%; height:100%; }
+
+.nebula {
+    position:absolute; width:700px; height:700px; border-radius:50%;
+    background:radial-gradient(circle,rgba(0,60,180,0.18) 0%,rgba(0,200,255,0.06) 40%,transparent 70%);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+    animation:nebulaPulse 4s ease-in-out infinite; pointer-events:none;
+}
+@keyframes nebulaPulse {
+    0%,100%{ transform:translate(-50%,-50%) scale(1); opacity:0.6; }
+    50%    { transform:translate(-50%,-50%) scale(1.2); opacity:1; }
+}
+
+/* ---- UFO ---- */
+#ship {
+    position:absolute; left:50%; top:-250px;
+    transform:translateX(-50%);
+    width:220px; height:110px; z-index:10;
+    animation:ufoDescend 3s cubic-bezier(0.25,0.46,0.45,0.94) 0.8s forwards;
+}
+@keyframes ufoDescend {
+    0%  { top:-250px; }
+    70% { top:20%; }
+    85% { top:17%; }
+    100%{ top:19%; }
+}
+
+/* Saucer disc */
+.ufo-disc {
+    position:absolute; left:50%; top:35px; transform:translateX(-50%);
+    width:220px; height:48px; border-radius:50%;
+    background:linear-gradient(180deg,#c0e8ff 0%,#50baf0 20%,#1870b0 45%,#0a3d70 70%,#051525 100%);
+    box-shadow:0 0 35px rgba(0,200,255,0.8),0 0 70px rgba(0,120,255,0.3),
+               inset 0 5px 14px rgba(255,255,255,0.22),inset 0 -5px 12px rgba(0,0,0,0.5);
+}
+/* Rim */
+.ufo-rim {
+    position:absolute; left:50%; top:50px; transform:translateX(-50%);
+    width:232px; height:22px; border-radius:50%;
+    background:linear-gradient(180deg,#90d0ef,#3890c0,#104a7a,#071e38);
+    box-shadow:0 0 22px rgba(0,180,255,0.6),0 8px 20px rgba(0,0,0,0.9);
+}
+/* Dome */
+.ufo-dome {
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    width:96px; height:52px;
+    background:radial-gradient(ellipse at 38% 28%,
+        rgba(210,248,255,0.95) 0%,rgba(70,200,240,0.85) 30%,
+        rgba(15,90,180,0.82) 62%,rgba(4,22,60,0.97) 100%);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow:0 0 28px rgba(0,220,255,0.9),0 0 55px rgba(0,140,255,0.4),
+               inset -8px -4px 18px rgba(0,0,0,0.3),inset 7px 5px 14px rgba(255,255,255,0.18);
+}
+.ufo-dome::before {
+    content:''; position:absolute; left:20%; top:14%;
+    width:20px; height:24px;
+    background:rgba(255,255,255,0.42); border-radius:50%;
+    filter:blur(5px); transform:rotate(-18deg);
+}
+
+/* Spinning lights */
+.ufo-lights {
+    position:absolute; left:50%; top:48px; transform:translateX(-50%);
+    width:220px; height:24px; border-radius:50%;
+    animation:spinLights 1.6s linear infinite;
+}
+@keyframes spinLights{
+    from{ transform:translateX(-50%) rotate(0deg); }
+    to  { transform:translateX(-50%) rotate(360deg); }
+}
+.ufo-light {
+    position:absolute; width:10px; height:10px;
+    border-radius:50%; top:50%; margin-top:-5px;
+    transform-origin:110px 0;
+}
+.ufo-light:nth-child(1){ transform:rotate(0deg)   translateX(106px); background:#00ffff; box-shadow:0 0 10px 4px #00ffff; }
+.ufo-light:nth-child(2){ transform:rotate(40deg)  translateX(106px); background:#ff3300; box-shadow:0 0 10px 4px #ff3300; }
+.ufo-light:nth-child(3){ transform:rotate(80deg)  translateX(106px); background:#ffee00; box-shadow:0 0 10px 4px #ffee00; }
+.ufo-light:nth-child(4){ transform:rotate(120deg) translateX(106px); background:#00ff88; box-shadow:0 0 10px 4px #00ff88; }
+.ufo-light:nth-child(5){ transform:rotate(160deg) translateX(106px); background:#ff00ff; box-shadow:0 0 10px 4px #ff00ff; }
+.ufo-light:nth-child(6){ transform:rotate(200deg) translateX(106px); background:#00ffff; box-shadow:0 0 10px 4px #00ffff; }
+.ufo-light:nth-child(7){ transform:rotate(240deg) translateX(106px); background:#ff3300; box-shadow:0 0 10px 4px #ff3300; }
+.ufo-light:nth-child(8){ transform:rotate(280deg) translateX(106px); background:#ffee00; box-shadow:0 0 10px 4px #ffee00; }
+.ufo-light:nth-child(9){ transform:rotate(320deg) translateX(106px); background:#00ff88; box-shadow:0 0 10px 4px #00ff88; }
+
+/* Underbelly glow */
+.ufo-belly {
+    position:absolute; left:50%; top:70px; transform:translateX(-50%);
+    width:150px; height:32px; border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,255,190,0.55) 0%,rgba(0,180,255,0.28) 55%,transparent 80%);
+    filter:blur(7px);
+    animation:bellyPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes bellyPulse{
+    from{ opacity:0.55; transform:translateX(-50%) scaleX(0.88); }
+    to  { opacity:1;    transform:translateX(-50%) scaleX(1.12); }
+}
+
+/* Liftoff exhaust */
+#exhaustMain {
+    position:absolute; left:50%; transform:translateX(-50%);
+    top:80px; width:55px; height:40px; border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,255,190,0.9) 0%,rgba(0,200,255,0.5) 45%,transparent 80%);
+    filter:blur(9px); opacity:0;
+    animation:exhaustPulse 0.18s ease-in-out infinite alternate;
+}
+@keyframes exhaustPulse{
+    from{ height:34px; opacity:0.7; }
+    to  { height:58px; opacity:1; }
+}
+
+/* ---- BEAM ---- */
+#beam {
+    position:absolute; opacity:0; pointer-events:none; overflow:visible;
+}
+.beam-cone {
+    position:absolute; left:50%; transform:translateX(-50%); top:0;
+    width:0;
+    border-left:0px solid transparent;
+    border-right:0px solid transparent;
+    border-top:0px solid rgba(0,220,255,0);
+    filter:blur(12px);
+}
+.beam-core {
+    position:absolute; left:50%; transform:translateX(-50%); top:0;
+    width:80px; height:0;
+    background:radial-gradient(ellipse at top, rgba(255,255,255,0.9) 0%, rgba(0,220,255,0.7) 30%, rgba(0,150,255,0.4) 60%, transparent 100%);
+    filter:blur(8px);
+}
+/* Additional beam layers for wider spread */
+.beam-glow {
+    position:absolute; left:50%; transform:translateX(-50%); top:0;
+    width:0; height:0;
+    border-left:0px solid transparent;
+    border-right:0px solid transparent;
+    border-top:0px solid rgba(0,200,255,0);
+    filter:blur(25px);
+}
+
+/* ---- INTRO LOGO ---- */
+#introLogo {
+    position:absolute; left:50%; top:60%;
+    transform:translate(-50%,-50%) scale(0);
+    opacity:0; z-index:20; width:240px;
+    pointer-events:none;
+}
+
+/* ---- SHOCKWAVE ---- */
+#shockwave {
+    position:absolute; left:50%;
+    width:10px; height:10px; border-radius:50%;
+    background:transparent; border:3px solid rgba(0,220,255,0.9);
+    opacity:0; pointer-events:none; z-index:5;
+    transform:translate(-50%,0);
+}
+
+/* ---- FLASH & OVERLAY ---- */
+#flash   { position:absolute; inset:0; background:white; opacity:0; pointer-events:none; z-index:100; }
+#introOverlay { position:absolute; inset:0; background:black; opacity:0; pointer-events:none; z-index:200; }
+
+/* ===== NAVBAR ===== */
+.navbar { 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center;
+    padding:10px 30px; 
+    background:rgba(0,0,0,0.8); 
+    border-bottom:1px solid rgba(0,220,255,0.2); 
+    position:relative; 
+    z-index:10; 
+}
+.navbar img { height:40px; margin:0 15px; transition:transform 0.3s; }
+.navbar img:hover { transform:scale(1.1); }
+
+/* ===== HERO ===== */
+.hero { text-align:center; padding:60px; position:relative; z-index:10; }
+.btn {
+    border:2px solid cyan; color:cyan; padding:10px 20px; margin:10px;
+    text-decoration:none; display:inline-block; cursor:pointer;
+    background:transparent; font-size:16px; font-family:'Segoe UI',sans-serif;
+    transition:background 0.3s,color 0.3s;
+}
+.btn:hover { background:cyan; color:black; }
+.countdown { margin-top:20px; font-size:22px; letter-spacing:2px; color:cyan; }
+
+/* ===== SECTIONS ===== */
+.section { padding:60px; text-align:center; position:relative; z-index:10; }
+.about-text { 
+    max-width:800px; 
+    margin:auto; 
+    color:cyan; 
+    letter-spacing:2px; 
+    text-shadow:0 0 8px cyan, 0 0 15px rgba(0,220,255,0.5); 
+    line-height:1.9;
+    font-family:'Orbitron', sans-serif;
+    font-weight:500;
+    font-size:17px;
+}
+
+/* ===== EVENTS ===== */
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+.card { border:1px solid cyan; padding:20px; cursor:pointer; transition:transform 0.3s,box-shadow 0.3s; }
+.card:hover { transform:scale(1.05); box-shadow:0 0 20px cyan; }
+
+/* ===== SCROLL ===== */
+.hidden { opacity:0; transform:translateY(50px); }
+.show   { opacity:1; transform:translateY(0); transition:0.6s; }
+
+/* ===== REGISTER PAGE ===== */
+#registerPage {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:black; z-index:50000; display:none;
+    justify-content:center; align-items:center; flex-direction:column; overflow:hidden;
+}
+#registerPage::before {
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(white 1px,transparent 1px); background-size:40px 40px;
+    opacity:0.1; pointer-events:none;
+}
+.register-content { position:relative; z-index:2; text-align:center; animation:fadeInUp 0.6s ease forwards; }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
+.register-rocket { font-size:80px; display:block; margin-bottom:20px; animation:floatRocket 2.5s ease-in-out infinite; }
+@keyframes floatRocket { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-18px);} }
+.register-title { font-size:clamp(28px,6vw,60px); font-weight:bold; color:cyan; text-shadow:0 0 15px cyan,0 0 40px cyan,0 0 80px cyan; margin:0 0 10px; letter-spacing:2px; }
+.register-sub { font-size:clamp(14px,2.5vw,20px); color:rgba(0,255,255,0.6); letter-spacing:3px; margin-bottom:40px; text-transform:uppercase; }
+.pulse-ring { position:absolute; top:50%; left:50%; transform:translate(-50%,-70%); width:160px; height:160px; border-radius:50%; border:2px solid cyan; opacity:0; animation:pulseRing 2s ease-out infinite; pointer-events:none; }
+.pulse-ring:nth-child(2){ animation-delay:0.7s; }
+.pulse-ring:nth-child(3){ animation-delay:1.4s; }
+@keyframes pulseRing { 0%{transform:translate(-50%,-70%) scale(0.5);opacity:0.8;} 100%{transform:translate(-50%,-70%) scale(2);opacity:0;} }
+.go-back-btn { border:2px solid cyan; color:cyan; padding:12px 36px; font-size:16px; letter-spacing:2px; background:transparent; cursor:pointer; font-family:'Segoe UI',sans-serif; text-transform:uppercase; transition:background 0.3s,color 0.3s,box-shadow 0.3s; position:relative; z-index:2; }
+.go-back-btn:hover { background:cyan; color:black; box-shadow:0 0 20px cyan; }
+
+/* ===== BROCHURE ===== */
+#brochurePage { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.97); z-index:40000; display:none; flex-direction:column; align-items:center; }
+.brochure-header { width:100%; display:flex; justify-content:space-between; align-items:center; padding:12px 24px; border-bottom:1px solid cyan; }
+.brochure-header h3 { margin:0; color:cyan; letter-spacing:2px; text-shadow:0 0 8px cyan; font-size:18px; }
+.brochure-close-btn { border:2px solid cyan; color:cyan; padding:8px 22px; font-size:14px; background:transparent; cursor:pointer; font-family:'Segoe UI',sans-serif; letter-spacing:1px; transition:background 0.3s,color 0.3s; }
+.brochure-close-btn:hover { background:cyan; color:black; }
+.brochure-frame { width:100%; flex:1; border:none; }
+
+/* ===== EVENT POPUPS ===== */
+.event-popup { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); display:none; justify-content:center; align-items:center; z-index:30000; }
+.chem-content { max-width:700px; padding:30px; border:1px solid cyan; color:cyan; }
+.close-btn { float:right; cursor:pointer; font-size:20px; }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND ANIMATIONS -->
+<div id="bg-container"></div>
+
+<!-- INTRO -->
+<div id="intro">
+    <canvas id="starCanvas"></canvas>
+    <div class="nebula"></div>
+
+    <!-- UFO -->
+    <div id="ship">
+        <div class="ufo-dome"></div>
+        <div class="ufo-disc"></div>
+        <div class="ufo-rim"></div>
+        <div class="ufo-lights">
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+            <div class="ufo-light"></div>
+        </div>
+        <div class="ufo-belly"></div>
+        <div id="exhaustMain"></div>
+    </div>
+
+    <!-- BEAM -->
+    <div id="beam">
+        <div class="beam-glow" id="beamGlow"></div>
+        <div class="beam-cone" id="beamCone"></div>
+        <div class="beam-core" id="beamCore"></div>
+    </div>
+
+    <!-- LOGO -->
+    <img id="introLogo" src="chemera.png" alt="CHEMERA">
+
+    <!-- PARTICLE CANVAS -->
+    <canvas id="particleCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;"></canvas>
+
+    <div id="shockwave"></div>
+    <div id="flash"></div>
+    <div id="introOverlay"></div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div style="display:flex; align-items:center; gap:15px;">
+        <img src="csjmu.png" alt="Logo">
+        <img src="uiet.jpeg" alt="College">
+    </div>
+    <img src="chemera.png" alt="CHEMERA" style="height:50px;">
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>CHEMERA 2026</h1>
+    <p>Catalyzing Innovation Through Chemistry ⚗️</p>
+    <button class="btn" onclick="openRegisterPage()">Register Now</button>
+    <a href="#" class="btn" style="margin-left:40px;" onclick="event.preventDefault();openBrochure()">Brochure</a>
+    <div class="countdown" id="countdown"></div>
+</div>
+
+<!-- ABOUT -->
+<div class="section hidden">
+    <h2>About</h2>
+    <p class="about-text">
+        CHEMERA 2026 is a futuristic chemical engineering fest that brings together innovation, creativity, and technology under one platform.
+        Designed to inspire young minds, the fest features a blend of technical challenges, research presentations, industrial exposure, and exciting cultural events.
+        From solving real-world engineering problems to showcasing groundbreaking ideas, CHEMERA aims to ignite curiosity and push boundaries.
+        It is not just an event — it is an experience where science meets imagination.
+    </p>
+</div>
+
+<!-- EVENTS -->
+<div class="section hidden">
+    <h2>Events</h2>
+    <div class="cards">
+        <div class="card" onclick="openEvent('chemCarPage')">Chem-E-Car</div>
+        <div class="card" onclick="openEvent('techQuizPage')">Tech Quiz</div>
+        <div class="card" onclick="openEvent('startupPitchPage')">Startup Pitch</div>
+        <div class="card" onclick="openEvent('researchPosterPage')">Research Poster Presentation</div>
+        <div class="card" onclick="openEvent('processDesignPage')">Process Design Challenge</div>
+        <div class="card" onclick="openEvent('chemiExpoPage')">Chemical Engineering Expo</div>
+        <div class="card" onclick="openEvent('industryPanelPage')">Industry Panel Discussion</div>
+        <div class="card" onclick="openEvent('lectureSeriesPage')">Lecture Series</div>
+        <div class="card" onclick="openEvent('workshopPage')">Workshop</div>
+        <div class="card" onclick="openEvent('eSportsPage')">E-Sports</div>
+        <div class="card" onclick="openEvent('culturalCompPage')">Cultural Competitions</div>
+        <div class="card" onclick="openEvent('bandWarPage')">Band War</div>
+        <div class="card" onclick="openEvent('culturalEveningPage')">Cultural Evening</div>
+        <div class="card" onclick="openEvent('treasureHuntPage')">Treasure Hunt</div>
+    </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="section hidden">
+    <h2>Timeline</h2>
+    <p>August 2026 (Exact dates coming soon)</p>
+</div>
+
+<!-- SPONSORS -->
+<div class="section hidden">
+    <h2>Sponsors</h2>
+    <p>Coming Soon</p>
+</div>
+
+<!-- CONTACT -->
+<div class="section hidden">
+    <h2>Contact</h2>
+    <p style="margin:10px 0;">
+        <a href="mailto:chemera2k26@gmail.com" style="color:cyan; text-decoration:none; font-size:18px; transition:all 0.3s;" 
+           onmouseover="this.style.textShadow='0 0 15px cyan'; this.style.letterSpacing='2px';" 
+           onmouseout="this.style.textShadow='none'; this.style.letterSpacing='normal';">
+            📧 chemera2k26@gmail.com
+        </a>
+    </p>
+    <p style="margin:10px 0;">
+        <a href="https://www.instagram.com/chemera.2026?igsh=MWVib3BpazVleXF4eg==" target="_blank" 
+           style="color:cyan; text-decoration:none; font-size:18px; transition:all 0.3s;" 
+           onmouseover="this.style.textShadow='0 0 15px cyan'; this.style.letterSpacing='2px';" 
+           onmouseout="this.style.textShadow='none'; this.style.letterSpacing='normal';">
+            📱 @chemera.2026
+        </a>
+    </p>
+    <p style="margin:10px 0;">
+        <a href="https://www.instagram.com/iiche_uietcsjmu?igsh=bjAzc2hoemExNXI4" target="_blank" 
+           style="color:cyan; text-decoration:none; font-size:18px; transition:all 0.3s;" 
+           onmouseover="this.style.textShadow='0 0 15px cyan'; this.style.letterSpacing='2px';" 
+           onmouseout="this.style.textShadow='none'; this.style.letterSpacing='normal';">
+            📱 @iiche_uietcsjmu
+        </a>
+    </p>
+    <p style="margin:10px 0;">
+        <a href="https://www.linkedin.com/company/iiche-student-chapter-uiet-csjmu/" target="_blank" 
+           style="color:cyan; text-decoration:none; font-size:18px; transition:all 0.3s;" 
+           onmouseover="this.style.textShadow='0 0 15px cyan'; this.style.letterSpacing='2px';" 
+           onmouseout="this.style.textShadow='none'; this.style.letterSpacing='normal';">
+            💼 IIChE Student Chapter UIET
+        </a>
+    </p>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="registerPage">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="register-content">
+        <span class="register-rocket">🚀</span>
+        <h1 class="register-title">REGISTRATIONS COMING SOON</h1>
+        <p class="register-sub">Stay tuned — we're launching shortly</p>
+        <button class="go-back-btn" onclick="closeRegisterPage()">← Go Back</button>
+    </div>
+</div>
+
+<!-- BROCHURE PAGE -->
+<div id="brochurePage">
+    <div class="brochure-header">
+        <h3>📄 CHEMERA 2026 — EVENT BROCHURE</h3>
+        <button class="brochure-close-btn" onclick="closeBrochure()">← Go Back</button>
+    </div>
+    <iframe class="brochure-frame" src="event list .pdf" type="application/pdf"></iframe>
+</div>
+
+<!-- EVENT POPUPS -->
+<div id="chemCarPage" class="event-popup" onclick="closeEvent('chemCarPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('chemCarPage')">✖</span>
+        <h2>Chem-E-Car</h2>
+        <p><b>Description:</b> Chemical reaction powered car competition where teams design and control a vehicle.</p>
+        <p><b>Eligibility:</b> UG/PG Engineering Students</p>
+        <p><b>Team Size:</b> 3–5</p>
+        <p><b>Registration Fees:</b> ₹800 per team</p>
+        <p><b>Prize Pool:</b> ₹15,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="techQuizPage" class="event-popup" onclick="closeEvent('techQuizPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('techQuizPage')">✖</span>
+        <h2>Tech Quiz</h2>
+        <p><b>Description:</b> Multi-round quiz covering engineering knowledge.</p>
+        <p><b>Eligibility:</b> All branches</p>
+        <p><b>Team Size:</b> Individual</p>
+        <p><b>Registration Fees:</b> ₹99 per participant</p>
+        <p><b>Prize Pool:</b> ₹3,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="startupPitchPage" class="event-popup" onclick="closeEvent('startupPitchPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('startupPitchPage')">✖</span>
+        <h2>Startup Pitch</h2>
+        <p><b>Description:</b> Pitch innovative startup ideas.</p>
+        <p><b>Eligibility:</b> All branches</p>
+        <p><b>Team Size:</b> 1–3</p>
+        <p><b>Registration Fees:</b> ₹300 per team</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="researchPosterPage" class="event-popup" onclick="closeEvent('researchPosterPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('researchPosterPage')">✖</span>
+        <h2>Research Poster Presentation</h2>
+        <p><b>Description:</b> Participants present research work via posters.</p>
+        <p><b>Eligibility:</b> All branches</p>
+        <p><b>Team Size:</b> 1–2</p>
+        <p><b>Registration Fees:</b> ₹149 per participant</p>
+        <p><b>Prize Pool:</b> ₹3,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="processDesignPage" class="event-popup" onclick="closeEvent('processDesignPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('processDesignPage')">✖</span>
+        <h2>Process Design Challenge</h2>
+        <p><b>Description:</b> Solve industrial case studies.</p>
+        <p><b>Eligibility:</b> Chemical & allied</p>
+        <p><b>Team Size:</b> 2–3</p>
+        <p><b>Registration Fees:</b> ₹400 per team</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="chemiExpoPage" class="event-popup" onclick="closeEvent('chemiExpoPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('chemiExpoPage')">✖</span>
+        <h2>Chemical Engineering Expo</h2>
+        <p><b>Description:</b> Exhibition of projects and innovations.</p>
+        <p><b>Eligibility:</b> All branches</p>
+        <p><b>Team Size:</b> 2–3</p>
+        <p><b>Registration Fees:</b> ₹500 per team</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="industryPanelPage" class="event-popup" onclick="closeEvent('industryPanelPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('industryPanelPage')">✖</span>
+        <h2>Industry Panel Discussion</h2>
+        <p><b>Description:</b> Session with industry experts.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Registration Fees:</b> Free</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="lectureSeriesPage" class="event-popup" onclick="closeEvent('lectureSeriesPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('lectureSeriesPage')">✖</span>
+        <h2>Lecture Series</h2>
+        <p><b>Description:</b> Talks by professors and experts.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Registration Fees:</b> Free</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="workshopPage" class="event-popup" onclick="closeEvent('workshopPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('workshopPage')">✖</span>
+        <h2>Workshop</h2>
+        <p><b>Description:</b> Hands-on technical sessions.</p>
+        <p><b>Eligibility:</b> All branches</p>
+        <p><b>Team Size:</b> Individual</p>
+        <p><b>Registration Fees:</b> ₹500</p>
+        <p><b>Prize Pool:</b> Certificate</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="eSportsPage" class="event-popup" onclick="closeEvent('eSportsPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('eSportsPage')">✖</span>
+        <h2>E-Sports</h2>
+        <p><b>Description:</b> Gaming tournaments.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Team Size:</b> Game-based</p>
+        <p><b>Registration Fees:</b> ₹250 per team</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="culturalCompPage" class="event-popup" onclick="closeEvent('culturalCompPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('culturalCompPage')">✖</span>
+        <h2>Cultural Competitions</h2>
+        <p><b>Description:</b> Dance, Singing, Open Mic.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Team Size:</b> Solo / Group</p>
+        <p><b>Registration Fees:</b> ₹49 Solo &nbsp;|&nbsp; ₹99 Duo &nbsp;|&nbsp; ₹149 Group</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="bandWarPage" class="event-popup" onclick="closeEvent('bandWarPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('bandWarPage')">✖</span>
+        <h2>Band War</h2>
+        <p><b>Description:</b> Battle of bands.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Team Size:</b> 3–8</p>
+        <p><b>Registration Fees:</b> ₹1000 per band</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="culturalEveningPage" class="event-popup" onclick="closeEvent('culturalEveningPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('culturalEveningPage')">✖</span>
+        <h2>Cultural Evening</h2>
+        <p><b>Description:</b> DJ + Celebrity night.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Registration Fees:</b> ₹300</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+<div id="treasureHuntPage" class="event-popup" onclick="closeEvent('treasureHuntPage')">
+    <div class="chem-content" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="closeEvent('treasureHuntPage')">✖</span>
+        <h2>Treasure Hunt</h2>
+        <p><b>Description:</b> Clue-based challenge.</p>
+        <p><b>Eligibility:</b> Open</p>
+        <p><b>Team Size:</b> 2–4</p>
+        <p><b>Registration Fees:</b> ₹500 per team</p>
+        <p><b>Prize Pool:</b> ₹5,000</p>
+        <p>🚀 Registration of event coming soon 🚀</p>
+    </div>
+</div>
+
+<script>
+/* ---- BACKGROUND ANIMATIONS ---- */
+(function(){
+    var bg = document.getElementById('bg-container');
+    
+    // Create cyan dots
+    for(var i=0; i<40; i++){
+        var dot = document.createElement('div');
+        dot.className = 'cyan-dot';
+        dot.style.left = Math.random()*100 + '%';
+        dot.style.bottom = '-10px';
+        dot.style.animationDuration = (15 + Math.random()*15) + 's';
+        dot.style.animationDelay = Math.random()*10 + 's';
+        dot.style.setProperty('--drift', (Math.random()*60 - 30) + 'px');
+        var size = 2 + Math.random()*4;
+        dot.style.width = size + 'px';
+        dot.style.height = size + 'px';
+        bg.appendChild(dot);
+    }
+    
+    // Create chemical flasks
+    for(var i=0; i<8; i++){
+        var flask = document.createElement('div');
+        flask.className = 'chem-flask';
+        flask.innerHTML = '🧪';
+        flask.style.fontSize = (20 + Math.random()*30) + 'px';
+        flask.style.left = Math.random()*100 + '%';
+        flask.style.bottom = '-50px';
+        flask.style.animationDuration = (25 + Math.random()*15) + 's';
+        flask.style.animationDelay = Math.random()*15 + 's';
+        bg.appendChild(flask);
+    }
+    
+    // Create test tubes
+    for(var i=0; i<8; i++){
+        var tube = document.createElement('div');
+        tube.className = 'chem-tube';
+        tube.innerHTML = '🧫';
+        tube.style.fontSize = (20 + Math.random()*30) + 'px';
+        tube.style.left = Math.random()*100 + '%';
+        tube.style.bottom = '-50px';
+        tube.style.animationDuration = (25 + Math.random()*15) + 's';
+        tube.style.animationDelay = Math.random()*15 + 's';
+        bg.appendChild(tube);
+    }
+})();
+
+/* ---- STAR FIELD ---- */
+(function(){
+    var c = document.getElementById('starCanvas');
+    var x = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    var stars = [];
+    for(var i=0;i<300;i++){
+        stars.push({
+            x:Math.random()*c.width, y:Math.random()*c.height,
+            r:Math.random()*1.8+0.2, a:Math.random(),
+            s:Math.random()*0.01+0.003,
+            col:['#fff','#adf','#cef','#ffc'][Math.floor(Math.random()*4)]
+        });
+    }
+    function draw(){
+        x.clearRect(0,0,c.width,c.height);
+        stars.forEach(function(s){
+            s.a+=s.s; if(s.a>1||s.a<0) s.s*=-1;
+            x.beginPath(); x.arc(s.x,s.y,s.r,0,Math.PI*2);
+            x.fillStyle=s.col; x.globalAlpha=Math.max(0,Math.min(1,s.a));
+            x.shadowBlur=5; x.shadowColor=s.col; x.fill();
+        });
+        x.globalAlpha=1; x.shadowBlur=0;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ---- PARTICLES ---- */
+var pC = document.getElementById('particleCanvas');
+var pX = pC.getContext('2d');
+pC.width=window.innerWidth; pC.height=window.innerHeight;
+var parts=[]; var pOn=false;
+
+function spawnParts(cx,cy){
+    for(var i=0;i<22;i++){
+        var spd=Math.random()*7+3;
+        var ang=(Math.random()-0.5)*Math.PI*1.4;
+        parts.push({
+            x:cx,y:cy,
+            vx:Math.sin(ang)*spd,vy:-Math.abs(Math.cos(ang)*spd)*0.5,
+            life:1, dec:Math.random()*0.022+0.012,
+            r:Math.random()*9+3, hue:Math.random()*80+160
+        });
+    }
+}
+function drawParts(){
+    pX.clearRect(0,0,pC.width,pC.height);
+    parts=parts.filter(function(p){return p.life>0;});
+    parts.forEach(function(p){
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.life-=p.dec;
+        pX.beginPath(); pX.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);
+        pX.fillStyle='hsla('+p.hue+',100%,68%,'+p.life+')';
+        pX.shadowBlur=14; pX.shadowColor='hsla('+p.hue+',100%,80%,1)';
+        pX.fill();
+    });
+    pX.shadowBlur=0;
+    if(pOn||parts.length>0) requestAnimationFrame(drawParts);
+}
+
+/* ---- INTRO SEQUENCE ---- */
+var ship      = document.getElementById('ship');
+var beam      = document.getElementById('beam');
+var beamGlow  = document.getElementById('beamGlow');
+var beamCone  = document.getElementById('beamCone');
+var beamCore  = document.getElementById('beamCore');
+var logo      = document.getElementById('introLogo');
+var shockwave = document.getElementById('shockwave');
+var flash     = document.getElementById('flash');
+var overlay   = document.getElementById('introOverlay');
+var exhaustM  = document.getElementById('exhaustMain');
+var intro     = document.getElementById('intro');
+
+function tween(dur,fn,done){
+    var t0=null;
+    (function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); fn(p); if(p<1)requestAnimationFrame(step); else if(done)done(); })(performance.now());
+    requestAnimationFrame(function(ts){ /* kick */ });
+    var t0=null;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); fn(p); if(p<1)requestAnimationFrame(step); else if(done)done(); }
+    requestAnimationFrame(step);
+}
+
+/* Phase 2 — 4s: beam shoots down */
+setTimeout(function(){
+    exhaustM.style.opacity='1';
+    var r=ship.getBoundingClientRect();
+    var bx=r.left+r.width/2, by=r.bottom-8;
+    beam.style.left=bx+'px'; beam.style.top=by+'px';
+    beam.style.transform='none'; beam.style.opacity='1';
+    var bh=window.innerHeight-by;
+    tween(1300,function(t){
+        var h=bh*t;
+        var w=400*t; // Much wider cone
+        var wGlow=600*t; // Even wider glow layer
+        
+        // Main cone
+        beamCone.style.borderLeft=(w/2)+'px solid transparent';
+        beamCone.style.borderRight=(w/2)+'px solid transparent';
+        beamCone.style.borderTop=h+'px solid rgba(0,210,255,'+(0.2*(1-t*0.2))+')';
+        
+        // Glow layer for extra width
+        beamGlow.style.borderLeft=(wGlow/2)+'px solid transparent';
+        beamGlow.style.borderRight=(wGlow/2)+'px solid transparent';
+        beamGlow.style.borderTop=h+'px solid rgba(0,180,255,'+(0.08*(1-t*0.3))+')';
+        
+        // Core light
+        beamCore.style.height=h+'px';
+        beamCore.style.width=(80+120*t)+'px'; // Expanding width
+    });
+}, 4000);
+
+/* Phase 3 — 5.5s: logo appears */
+setTimeout(function(){
+    logo.style.opacity='0';
+    logo.style.transform='translate(-50%,-50%) scale(0.25)';
+    tween(950,function(t){
+        var e=1-Math.pow(1-t,3);
+        logo.style.opacity=e;
+        logo.style.transform='translate(-50%,-50%) scale('+(0.25+0.75*e)+')';
+        logo.style.filter='drop-shadow(0 0 '+(35*e)+'px cyan) drop-shadow(0 0 '+(70*e)+'px rgba(0,140,255,0.6))';
+    });
+}, 5500);
+
+/* Phase 4 — 7s: logo pulses bigger */
+setTimeout(function(){
+    tween(700,function(t){
+        logo.style.filter='drop-shadow(0 0 '+(35+55*t)+'px cyan) drop-shadow(0 0 '+(70+90*t)+'px rgba(0,140,255,0.8))';
+        logo.style.transform='translate(-50%,-50%) scale('+(1+0.09*t)+')';
+    });
+}, 7000);
+
+/* Phase 5 — 7.8s: UFO BLASTS OFF */
+setTimeout(function(){
+    exhaustM.style.filter='blur(12px)';
+    exhaustM.style.background='radial-gradient(ellipse,rgba(255,255,255,1) 0%,rgba(0,255,190,1) 30%,rgba(0,200,255,0.6) 65%,transparent 90%)';
+    beam.style.transition='opacity 0.35s'; beam.style.opacity='0';
+
+    var r=ship.getBoundingClientRect();
+    var cx=r.left+r.width/2, cy=r.top+r.height*0.85;
+    pOn=true;
+    var si=setInterval(function(){ spawnParts(cx,cy); },35);
+    drawParts();
+
+    ship.style.transition='top 1.3s cubic-bezier(0.6,0,1,0.5),opacity 0.8s,filter 0.5s';
+    ship.style.top='-350px';
+    ship.style.opacity='0';
+    ship.style.filter='drop-shadow(0 0 50px rgba(0,255,200,1)) drop-shadow(0 0 100px rgba(0,150,255,0.9))';
+
+    /* shockwave */
+    var sw=document.getElementById('shockwave');
+    sw.style.top=cy+'px';
+    sw.style.opacity='0.9';
+    sw.style.transition='width 0.9s ease-out,height 0.9s ease-out,opacity 0.9s ease-out,top 0.9s ease-out';
+    sw.style.width='700px'; sw.style.height='700px';
+    sw.style.opacity='0';
+
+    setTimeout(function(){ clearInterval(si); pOn=false; },1400);
+}, 7800);
+
+/* Phase 6 — 8.7s: flash + logo zooms & fades */
+setTimeout(function(){
+    flash.style.transition='opacity 0.2s ease-in';
+    flash.style.opacity='0.75';
+    setTimeout(function(){ flash.style.transition='opacity 0.45s ease-out'; flash.style.opacity='0'; },200);
+
+    tween(850,function(t){
+        var e=1-Math.pow(1-t,2);
+        logo.style.transform='translate(-50%,-50%) scale('+(1.09+1.3*e)+')';
+        logo.style.opacity=1-t;
+        logo.style.filter='drop-shadow(0 0 '+(90*(1-t))+'px cyan)';
+    });
+}, 8700);
+
+/* Phase 7 — 9.7s: fade to site */
+setTimeout(function(){
+    overlay.style.transition='opacity 1s ease-in';
+    overlay.style.opacity='1';
+    setTimeout(function(){ intro.style.display='none'; },1050);
+}, 9700);
+
+/* ---- COUNTDOWN ---- */
+var target=new Date("Aug 1, 2026").getTime();
+setInterval(function(){
+    var now=new Date().getTime(), diff=target-now;
+    var d=Math.floor(diff/(1000*60*60*24));
+    var h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    var m=Math.floor((diff%(1000*60*60))/(1000*60));
+    var s=Math.floor((diff%(1000*60))/1000);
+    document.getElementById("countdown").innerHTML=d+"d "+h+"h "+m+"m "+s+"s";
+},1000);
+
+/* ---- SCROLL REVEAL ---- */
+var hEls=document.querySelectorAll(".hidden");
+window.addEventListener("scroll",function(){
+    hEls.forEach(function(el){
+        if(el.getBoundingClientRect().top<window.innerHeight-100) el.classList.add("show");
+    });
+});
+
+/* ---- UI FUNCTIONS ---- */
+function openRegisterPage(){
+    var p=document.getElementById("registerPage"); p.style.display="flex";
+    var c=p.querySelector(".register-content"); c.style.animation="none"; c.offsetHeight; c.style.animation="";
+}
+function closeRegisterPage(){ document.getElementById("registerPage").style.display="none"; }
+function openBrochure(){ document.getElementById("brochurePage").style.display="flex"; }
+function closeBrochure(){ document.getElementById("brochurePage").style.display="none"; }
+function openEvent(id){ document.getElementById(id).style.display="flex"; }
+function closeEvent(id){ document.getElementById(id).style.display="none"; }
+</script>
+</body>
+</html>
